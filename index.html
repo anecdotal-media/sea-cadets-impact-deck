@@ -78,9 +78,23 @@
             background-size: 32px 32px;
         }
         
+        /* 
+           RESPONSIVE CARD SIZING 
+           Mobile: Use Viewport Height (vh) to fill screen
+           Desktop: Use Fixed Aspect Ratio (3/4)
+        */
         .slide-container {
-            aspect-ratio: 3/4;
+            width: 90vw;   /* Wider on mobile */
+            height: 72vh;  /* Taller on mobile to fill gap */
             min-width: 0;
+        }
+
+        @media (min-width: 768px) {
+            .slide-container {
+                width: 500px;
+                height: auto;
+                aspect-ratio: 3/4;
+            }
         }
         
         /* Gradient Border Helper */
@@ -98,7 +112,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center antialiased selection:bg-[#F2C75C]/30">
+<body class="min-h-screen flex flex-col items-center selection:bg-[#F2C75C]/30">
 
     <!-- Fixed Navigation -->
     <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 md:px-6 py-4 bg-[#001530]/90 backdrop-blur-md border-b border-white/10 h-16">
@@ -141,10 +155,11 @@
     </nav>
 
     <!-- Main Presentation Slider -->
-    <main id="slider" class="flex flex-row overflow-x-auto snap-x snap-mandatory hide-scrollbar w-full pt-20 md:pt-28 pb-6 md:pb-10 px-6 md:px-10 gap-x-6 md:gap-x-12 scroll-smooth" style="mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);">
+    <!-- Added 'pt-24' (96px) to slider for ideal spacing below nav on mobile -->
+    <main id="slider" class="flex flex-row overflow-x-auto snap-x snap-mandatory hide-scrollbar w-full pt-24 md:pt-28 pb-6 md:pb-10 px-4 md:px-10 gap-x-4 md:gap-x-12 scroll-smooth" style="mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);">
 
         <!-- SLIDE 1: COVER -->
-        <section class="slide-container flex-shrink-0 flex flex-col overflow-hidden snap-center group bg-[#002654] w-[85vw] md:w-[500px] border-white/10 border relative shadow-2xl justify-between rounded-xl" id="slide-0">
+        <section class="slide-container flex-shrink-0 flex flex-col overflow-hidden snap-center group bg-[#002654] border-white/10 border relative shadow-2xl justify-between rounded-xl" id="slide-0">
             <!-- Background Image: Color Guard / Dress Whites -->
             <div class="absolute inset-0 z-0">
                 <img src="cover-girl.jpg" class="w-full h-full object-cover opacity-80" alt="Sea Cadet in Dress Whites">
@@ -245,44 +260,37 @@
                     </h2>
 
                     <!-- Chart Container -->
-                    <!-- Added 'bar-stage' for the staggered animation trigger -->
-                    <div class="w-full flex items-end gap-2 md:gap-4 h-80 md:h-96 mb-6 border-b border-white/20 pb-0 [animation:animationIn_0.8s_ease-out_0.3s_both] animate-on-scroll bar-stage">
+                    <div class="w-full flex items-end gap-2 md:gap-4 h-[40vh] md:h-96 mb-6 border-b border-white/20 pb-0 [animation:animationIn_0.8s_ease-out_0.3s_both] animate-on-scroll bar-stage">
                         
-                        <!-- 
-                           VISUAL SCALING LOGIC:
-                           The tallest bar (27%) is visually scaled to ~80% of the container height to fill the space.
-                           Formula: (Value / 27) * 80% = Visual Height
-                        -->
-
-                        <!-- Bar 1: Enlist (27% -> 80% visual) -->
+                        <!-- Bar 1: Enlist (27%) -->
                         <div class="flex flex-col items-center justify-end w-1/5 group h-full">
                             <span class="text-[10px] font-bold mb-1 opacity-0 group-hover:opacity-100 transition-opacity text-[#F2C75C]">27%</span>
                             <div class="w-full bg-[#002654] border border-[#F2C75C] rounded-t-sm animate-bar relative" style="height: 80%; animation-delay: 0.1s;"></div>
                             <span class="text-[8px] md:text-[10px] uppercase font-bold mt-2 text-center text-neutral-400">Enlist</span>
                         </div>
 
-                        <!-- Bar 2: College (26% -> 77% visual) -->
+                        <!-- Bar 2: College (26%) -->
                         <div class="flex flex-col items-center justify-end w-1/5 group h-full">
                             <span class="text-[10px] font-bold mb-1 opacity-0 group-hover:opacity-100 transition-opacity text-[#F2C75C]">26%</span>
                             <div class="w-full bg-[#D4AF37] rounded-t-sm animate-bar relative opacity-90" style="height: 77%; animation-delay: 0.3s"></div>
                             <span class="text-[8px] md:text-[10px] uppercase font-bold mt-2 text-center text-neutral-400">College</span>
                         </div>
 
-                        <!-- Bar 3: ROTC (20% -> 59% visual) -->
+                        <!-- Bar 3: ROTC (20%) -->
                         <div class="flex flex-col items-center justify-end w-1/5 group h-full">
                             <span class="text-[10px] font-bold mb-1 opacity-0 group-hover:opacity-100 transition-opacity text-[#F2C75C]">20%</span>
                             <div class="w-full bg-[#1A428A] rounded-t-sm animate-bar relative" style="height: 59%; animation-delay: 0.5s"></div>
                             <span class="text-[8px] md:text-[10px] uppercase font-bold mt-2 text-center text-neutral-400">ROTC</span>
                         </div>
 
-                        <!-- Bar 4: Academies (15% -> 44% visual) -->
+                        <!-- Bar 4: Academies (15%) -->
                         <div class="flex flex-col items-center justify-end w-1/5 group h-full">
                             <span class="text-[10px] font-bold mb-1 opacity-0 group-hover:opacity-100 transition-opacity text-[#F2C75C]">15%</span>
                             <div class="w-full bg-[#5C8AE6] rounded-t-sm animate-bar relative" style="height: 44%; animation-delay: 0.7s"></div>
                             <span class="text-[8px] md:text-[10px] uppercase font-bold mt-2 text-center text-neutral-400">Academy</span>
                         </div>
 
-                        <!-- Bar 5: Workforce (12% -> 35% visual) -->
+                        <!-- Bar 5: Workforce (12%) -->
                         <div class="flex flex-col items-center justify-end w-1/5 group h-full">
                             <span class="text-[10px] font-bold mb-1 opacity-0 group-hover:opacity-100 transition-opacity text-[#F2C75C]">12%</span>
                             <div class="w-full bg-[#857d5c] rounded-t-sm animate-bar relative" style="height: 35%; animation-delay: 0.9s"></div>
@@ -328,7 +336,6 @@
                         <div class="absolute inset-0 w-full h-full rounded-xl bg-white border border-white/10 p-6 shadow-2xl flex flex-col justify-between overflow-hidden" style="animation: cardStackCycle 12s infinite ease-in-out; animation-delay: -8s;">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-14 h-14 bg-[#002654] rounded-full overflow-hidden border-2 border-[#F2C75C] flex-shrink-0">
-                                    <!-- Replaced broken link with reliable Unsplash placeholder -->
                                     <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop" alt="Sgt Mitch Placeholder" class="w-full h-full object-cover">
                                 </div>
                                 <div class="text-[10px] font-bold uppercase text-neutral-400 text-right">Special Ops</div>

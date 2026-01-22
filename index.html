@@ -9,15 +9,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     
-    <!-- Fonts: Montserrat (Headers - Strong/Naval) and Inter (Body) -->
+    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
         /* USNSCC Brand Colors */
         :root {
-            --navy-dark: #002654; /* Deep Navy */
+            --navy-dark: #002654;
             --navy-light: #1A428A;
-            --gold: #F2C75C;      /* Bright Gold */
+            --gold: #F2C75C;
             --gold-accent: #C69214; 
             --white: #ffffff;
             --font-display: 'Montserrat', sans-serif;
@@ -30,9 +30,7 @@
             color: white;
         }
 
-        h1, h2, h3, .font-display {
-            font-family: var(--font-display);
-        }
+        h1, h2, h3, .font-display { font-family: var(--font-display); }
 
         /* Animation Keyframes */
         @keyframes animationIn {
@@ -40,13 +38,12 @@
             100% { opacity: 1; transform: translateY(0); filter: blur(0px); }
         }
         
-        /* Bar Chart Animation - Scale Y from bottom */
+        /* Bar Chart Animation */
         @keyframes grow-up {
             0% { transform: scaleY(0); }
             100% { transform: scaleY(1); }
         }
 
-        /* Default state: paused and hidden (scaleY 0) */
         .animate-bar {
             transform-origin: bottom;
             transform: scaleY(0);
@@ -54,10 +51,7 @@
             animation-play-state: paused;
         }
 
-        /* When the parent (.bar-stage) has the .animate class, run the animation */
-        .bar-stage.animate .animate-bar {
-            animation-play-state: running;
-        }
+        .bar-stage.animate .animate-bar { animation-play-state: running; }
 
         /* Utility Classes */
         .animate-on-scroll { animation-play-state: paused !important; }
@@ -65,7 +59,6 @@
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Custom Animations */
         @keyframes marquee {
             0% { transform: translateX(0); }
             100% { transform: translateX(-50%); }
@@ -78,14 +71,10 @@
             background-size: 32px 32px;
         }
         
-        /* 
-           RESPONSIVE CARD SIZING 
-           Mobile: Use Viewport Height (vh) to fill screen
-           Desktop: Use Fixed Aspect Ratio (3/4)
-        */
+        /* Responsive Card Sizing */
         .slide-container {
-            width: 90vw;   /* Wider on mobile */
-            height: 72vh;  /* Taller on mobile to fill gap */
+            width: 90vw;   
+            height: 72vh;  
             min-width: 0;
         }
 
@@ -95,6 +84,52 @@
                 height: auto;
                 aspect-ratio: 3/4;
             }
+        }
+        
+        /* 
+           INTERACTIVE CARD STACK ANIMATIONS 
+        */
+        .testimonial-card {
+            position: absolute;
+            inset: 0;
+            transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease, filter 0.5s ease;
+            transform-origin: center bottom;
+            background: white;
+            will-change: transform;
+        }
+
+        /* Front Card */
+        .card-pos-0 {
+            transform: translateY(0) scale(1);
+            z-index: 30;
+            opacity: 1;
+            filter: blur(0px);
+            pointer-events: auto;
+        }
+
+        /* Middle Card */
+        .card-pos-1 {
+            transform: translateY(-20px) scale(0.94);
+            z-index: 20;
+            opacity: 0.7;
+            filter: blur(0.5px);
+            pointer-events: none;
+        }
+
+        /* Back Card */
+        .card-pos-2 {
+            transform: translateY(-40px) scale(0.88);
+            z-index: 10;
+            opacity: 0.4;
+            filter: blur(1px);
+            pointer-events: none;
+        }
+
+        /* Animation class applied via JS on click */
+        .card-fly-out {
+            transform: translateX(120%) rotate(15deg) scale(1) !important;
+            opacity: 0 !important;
+            z-index: 40 !important;
         }
         
         /* Gradient Border Helper */
@@ -116,7 +151,6 @@
 
     <!-- Fixed Navigation -->
     <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 md:px-6 py-4 bg-[#001530]/90 backdrop-blur-md border-b border-white/10 h-16">
-        <!-- Left: Branding -->
         <div class="flex items-center gap-3 w-auto md:w-1/3">
             <img src="logo.png" alt="USNSCC Logo" class="h-10 w-auto object-contain">
             <div class="hidden md:flex flex-col">
@@ -125,7 +159,6 @@
             </div>
         </div>
 
-        <!-- Center: Pagination Dots -->
         <div id="pagination-dots" class="hidden sm:flex items-center justify-center gap-2 w-1/3">
             <div class="w-1.5 h-1.5 rounded-full bg-white/20 hover:bg-[#F2C75C] cursor-pointer transition-all" data-index="0"></div>
             <div class="w-1.5 h-1.5 rounded-full bg-white/20 hover:bg-[#F2C75C] cursor-pointer transition-all" data-index="1"></div>
@@ -137,7 +170,6 @@
             <div class="w-1.5 h-1.5 rounded-full bg-white hover:bg-[#F2C75C] cursor-pointer transition-all" data-index="7"></div>
         </div>
 
-        <!-- Right: Controls -->
         <div class="hidden md:flex items-center justify-end gap-2 w-1/3">
             <button id="prevBtn" class="p-2 rounded-full hover:bg-white/10 text-neutral-400 hover:text-[#F2C75C] transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>
@@ -147,7 +179,6 @@
             </button>
         </div>
         
-        <!-- Mobile Swipe Indicator -->
         <div class="md:hidden flex items-center justify-end w-auto text-[#F2C75C] text-xs gap-1 opacity-80">
              <span class="font-display font-bold tracking-widest">SWIPE</span>
              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
@@ -155,12 +186,10 @@
     </nav>
 
     <!-- Main Presentation Slider -->
-    <!-- Added 'pt-24' (96px) to slider for ideal spacing below nav on mobile -->
     <main id="slider" class="flex flex-row overflow-x-auto snap-x snap-mandatory hide-scrollbar w-full pt-24 md:pt-28 pb-6 md:pb-10 px-4 md:px-10 gap-x-4 md:gap-x-12 scroll-smooth" style="mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);">
 
         <!-- SLIDE 1: COVER -->
         <section class="slide-container flex-shrink-0 flex flex-col overflow-hidden snap-center group bg-[#002654] border-white/10 border relative shadow-2xl justify-between rounded-xl" id="slide-0">
-            <!-- Background Image: Color Guard / Dress Whites -->
             <div class="absolute inset-0 z-0">
                 <img src="cover-girl.jpg" class="w-full h-full object-cover opacity-80" alt="Sea Cadet in Dress Whites">
                 <div class="absolute inset-0 bg-gradient-to-t from-[#001530] via-[#001530]/40 to-transparent"></div>
@@ -199,7 +228,7 @@
         <!-- SLIDE 2: MISSION / GRIT -->
         <section class="slide-container flex-shrink-0 w-[85vw] md:w-[500px] bg-[#002654] relative flex flex-col overflow-hidden border border-white/10 shadow-2xl snap-center rounded-xl" id="slide-1">
             <div class="flex flex-col h-full bg-cover bg-center p-6 md:p-10 relative">
-                <!-- BG Image: Tug of War -->
+                <!-- BG Image: REVERTED to local file tug-of-war.jpg -->
                 <div class="absolute inset-0 z-0">
                     <img src="tug-of-war.jpg" class="w-full h-full object-cover" alt="Cadets Tug of War">
                     <div class="absolute inset-0 bg-[#002654]/85 mix-blend-multiply"></div>
@@ -307,7 +336,7 @@
             </div>
         </section>
 
-        <!-- SLIDE 4: ALUMNI STORIES (Cards) -->
+        <!-- SLIDE 4: ALUMNI STORIES (Interactive Stack) -->
         <section class="slide-container flex-shrink-0 w-[85vw] md:w-[500px] bg-[#002654] relative flex flex-col overflow-hidden border border-white/10 shadow-2xl snap-center rounded-xl" id="slide-3">
             <div class="flex flex-col bg-center h-full p-6 md:p-10">
                 <!-- BG Image: Boat Crew -->
@@ -322,18 +351,17 @@
                 </header>
 
                 <div class="flex-grow flex flex-col [animation:animationIn_0.8s_ease-out_0.3s_both] animate-on-scroll items-center justify-center relative w-full h-full p-2 md:p-6 z-10">
-                    <style>
-                        @keyframes cardStackCycle {
-                            0%, 25% { transform: translateY(0) scale(1); z-index: 30; opacity: 1; filter: blur(0px); }
-                            33%, 58% { transform: translateY(-40px) scale(0.85); z-index: 10; opacity: 0.5; filter: blur(2px); }
-                            66%, 91% { transform: translateY(-20px) scale(0.92); z-index: 20; opacity: 0.75; filter: blur(1px); }
-                            100% { transform: translateY(0) scale(1); z-index: 30; opacity: 1; filter: blur(0px); }
-                        }
-                    </style>
+                    
+                    <div class="absolute top-0 right-0 p-4 opacity-70 text-[10px] font-mono text-[#F2C75C] z-30 flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hand-pointer"><path d="M18.6 13a4 4 0 0 1-7.7 2.3l-2.6-7.5a1.7 1.7 0 0 0-3.3 1L9 18.2a5.3 5.3 0 0 0 2.2 4.1l6.3 3.6c2.4 1.4 5.3-.2 5.5-2.9l.6-9.1a4 4 0 0 0-5-4.1z"/><line x1="12" x2="12" y1="2" y2="6"/></svg>
+                        TAP CARDS
+                    </div>
 
-                    <div class="relative w-full max-w-[280px] md:max-w-[320px] aspect-square mb-8">
-                        <!-- Card 3: Sgt Mitch (Fixed Broken Link with Placeholder) -->
-                        <div class="absolute inset-0 w-full h-full rounded-xl bg-white border border-white/10 p-6 shadow-2xl flex flex-col justify-between overflow-hidden" style="animation: cardStackCycle 12s infinite ease-in-out; animation-delay: -8s;">
+                    <!-- CARD CONTAINER with ID for click handler -->
+                    <div id="testimonial-stack" class="relative w-full max-w-[280px] md:max-w-[320px] aspect-square mb-8 cursor-pointer group">
+                        
+                        <!-- Card 3: Sgt Mitch -->
+                        <div class="testimonial-card card-pos-0 w-full h-full rounded-xl bg-white border border-white/10 p-6 shadow-2xl flex flex-col justify-between overflow-hidden">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-14 h-14 bg-[#002654] rounded-full overflow-hidden border-2 border-[#F2C75C] flex-shrink-0">
                                     <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop" alt="Sgt Mitch Placeholder" class="w-full h-full object-cover">
@@ -347,8 +375,8 @@
                             </div>
                         </div>
 
-                        <!-- Card 2: Kathleen Gilpin (Placeholder: Female Professional) -->
-                        <div class="absolute inset-0 w-full h-full rounded-xl bg-white border border-white/10 p-6 shadow-2xl flex flex-col justify-between overflow-hidden" style="animation: cardStackCycle 12s infinite ease-in-out; animation-delay: -4s;">
+                        <!-- Card 2: Kathleen Gilpin -->
+                        <div class="testimonial-card card-pos-1 w-full h-full rounded-xl bg-white border border-white/10 p-6 shadow-2xl flex flex-col justify-between overflow-hidden">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-14 h-14 bg-[#F2C75C] rounded-full overflow-hidden border-2 border-[#002654] flex-shrink-0">
                                     <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200" alt="Kathleen Gilpin Placeholder" class="w-full h-full object-cover">
@@ -362,8 +390,8 @@
                             </div>
                         </div>
 
-                        <!-- Card 1: Isiah Jones (Placeholder: Male Professional) -->
-                        <div class="absolute inset-0 w-full h-full rounded-xl bg-white border border-white/10 p-6 shadow-2xl flex flex-col justify-between overflow-hidden" style="animation: cardStackCycle 12s infinite ease-in-out; animation-delay: 0s;">
+                        <!-- Card 1: Isiah Jones -->
+                        <div class="testimonial-card card-pos-2 w-full h-full rounded-xl bg-white border border-white/10 p-6 shadow-2xl flex flex-col justify-between overflow-hidden">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="w-14 h-14 bg-[#002654] rounded-full overflow-hidden border-2 border-[#F2C75C] flex-shrink-0">
                                     <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=200" alt="Isiah Jones Placeholder" class="w-full h-full object-cover">
@@ -531,9 +559,56 @@
           });
         };
 
+        // --- Interactive Card Stack Logic ---
+        function initCardStack() {
+            const stack = document.getElementById('testimonial-stack');
+            if(!stack) return;
+
+            // Wait boolean to prevent rapid clicks messing up animation
+            let isAnimating = false;
+
+            stack.addEventListener('click', () => {
+                if (isAnimating) return;
+                const cards = Array.from(stack.children);
+                if(cards.length > 0) {
+                    isAnimating = true;
+                    const firstCard = cards[0];
+                    
+                    // 1. Add "Fly Out" animation class
+                    firstCard.classList.add('card-fly-out');
+
+                    // 2. Wait for animation to finish (500ms match CSS transition)
+                    setTimeout(() => {
+                        // 3. Remove class and move to bottom of stack
+                        firstCard.classList.remove('card-fly-out');
+                        stack.appendChild(firstCard);
+                        
+                        // 4. Update positions for the rest
+                        updateCardPositions();
+                        
+                        isAnimating = false;
+                    }, 500);
+                }
+            });
+
+            function updateCardPositions() {
+                const cards = Array.from(stack.children);
+                cards.forEach((card, index) => {
+                    // Remove all pos classes
+                    card.classList.remove('card-pos-0', 'card-pos-1', 'card-pos-2');
+                    
+                    // Apply new pos class based on index
+                    if(index === 0) card.classList.add('card-pos-0');
+                    else if(index === 1) card.classList.add('card-pos-1');
+                    else card.classList.add('card-pos-2');
+                });
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
             initInViewAnimations();
             initPagination();
+            initCardStack();
         });
 
         function initPagination() {

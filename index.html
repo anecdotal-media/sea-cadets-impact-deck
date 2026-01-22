@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USNSCC Impact Deck</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    
+    <!-- Fonts: Montserrat (Headers - Strong/Naval) and Inter (Body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* USNSCC Brand Colors */
+        :root {
+            --navy-dark: #002654; /* Deep Navy */
+            --navy-light: #1A428A;
+            --gold: #F2C75C;      /* Bright Gold */
+            --gold-accent: #C69214; 
+            --white: #ffffff;
+            --font-display: 'Montserrat', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: #001530; 
+            color: white;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: var(--font-display);
+        }
+
+        /* Animation Keyframes */
+        @keyframes animationIn {
+            0% { opacity: 0; transform: translateY(30px); filter: blur(8px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0px); }
+        }
+        
+        /* Bar Chart Animation - Scale Y from bottom */
+        @keyframes grow-up {
+            0% { transform: scaleY(0); }
+            100% { transform: scaleY(1); }
+        }
+
+        /* Default state: paused and hidden (scaleY 0) */
+        .animate-bar {
+            transform-origin: bottom;
+            transform: scaleY(0);
+            animation: grow-up 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation-play-state: paused;
+        }
+
+        /* When the parent (.bar-stage) has the .animate class, run the animation */
+        .bar-stage.animate .animate-bar {
+            animation-play-state: running;
+        }
+
+        /* Utility Classes */
+        .animate-on-scroll { animation-play-state: paused !important; }
+        .animate-on-scroll.animate { animation-play-state: running !important; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Custom Animations */
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee { animation: marquee 30s linear infinite; }
+
+        /* Backgrounds */
+        .bg-grid-pattern {
+            background-image: radial-gradient(circle at 1px 1px, rgba(242, 199, 92, 0.1) 1px, transparent 0);
+            background-size: 32px 32px;
+        }
+        
+        .slide-container {
+            aspect-ratio: 3/4;
+            min-width: 0;
+        }
+        
+        /* Gradient Border Helper */
+        [style*="--border-gradient"]::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            padding: 1px;
+            border-radius: var(--border-radius-before, inherit);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            background: var(--border-gradient);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center antialiased selection:bg-[#F2C75C]/30">
+
+    <!-- Fixed Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 md:px-6 py-4 bg-[#001530]/90 backdrop-blur-md border-b border-white/10 h-16">
+        <!-- Left: Branding -->
+        <div class="flex items-center gap-3 w-auto md:w-1/3">
+            <img src="logo.png" alt="USNSCC Logo" class="h-10 w-auto object-contain">
+            <div class="hidden md:flex flex-col">
+                <span class="font-display text-xs font-bold tracking-widest text-white uppercase leading-none mb-0.5">US Naval</span>
+                <span class="font-display text-xs font-bold tracking-widest text-[#F2C75C] uppercase leading-none">Sea Cadet Corps</span>
+            </div>
+        </div>
+
+        <!-- Center: Pagination Dots -->
+        <div id="pagination-dots" class="hidden sm:flex items-center justify-center gap-2 w-1/3">
+            <div class="w-1.5 h-1.5 rounded-full bg-white/20 hover:bg-[#F2C75C] cursor-pointer transition-all" data-index="0"></div>
+            <div class="w-1.5 h-1.5 rounded-full bg-white/20 hover:bg-[#F2C75C] cursor-pointer transition-all" data-index="1"></div>
+            <div class="w-1.5 h-1.5 rounded-full bg-white/20 hover:bg-[#F2C75C] cursor-pointer transition-all" data-index="2"></div>
+            <div class="w-1.5 h-1.5 rounded-full bg-white/20 hover:bg-[#F2C75C] cursor-pointer transition-all" data-index="3"></div>
+            <div class="w-1.5 h-1.5 rounded-full bg-white/20 hover:bg-[#F2C75C] cursor-pointer transition-all" data-index="4"></div>
+            <div class="w-1.5 h-1.5 rounded-full bg-white/20 hover:bg-[#F2C75C] cursor-pointer transition-all" data-index="5"></div>
+            <div class="w-1.5 h-1.5 rounded-full bg-white/20 hover:bg-[#F2C75C] cursor-pointer transition-all" data-index="6"></div>
+            <div class="w-1.5 h-1.5 rounded-full bg-white hover:bg-[#F2C75C] cursor-pointer transition-all" data-index="7"></div>
+        </div>
+
+        <!-- Right: Controls -->
+        <div class="hidden md:flex items-center justify-end gap-2 w-1/3">
+            <button id="prevBtn" class="p-2 rounded-full hover:bg-white/10 text-neutral-400 hover:text-[#F2C75C] transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button id="nextBtn" class="p-2 rounded-full hover:bg-white/10 text-neutral-400 hover:text-[#F2C75C] transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+        
+        <!-- Mobile Swipe Indicator -->
+        <div class="md:hidden flex items-center justify-end w-auto text-[#F2C75C] text-xs gap-1 opacity-80">
+             <span class="font-display font-bold tracking-widest">SWIPE</span>
+             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        </div>
+    </nav>
+
+    <!-- Main Presentation Slider -->
+    <main id="slider" class="flex flex-row overflow-x-auto snap-x snap-mandatory hide-scrollbar w-full pt-20 md:pt-28 pb-6 md:pb-10 px-6 md:px-10 gap-x-6 md:gap-x-12 scroll-smooth" style="mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);">
+
+        <!-- SLIDE 1: COVER -->
+        <section class="slide-container flex-shrink-0 flex flex-col overflow-hidden snap-center group bg-[#002654] w-[85vw] md:w-[500px] border-white/10 border relative shadow-2xl justify-between rounded-xl" id="slide-0">
+            <!-- Background Image: Color Guard / Dress Whites -->
+            <div class="absolute inset-0 z-0">
+                <img src="cover-girl.jpg" class="w-full h-full object-cover opacity-80" alt="Sea Cadet in Dress Whites">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#001530] via-[#001530]/40 to-transparent"></div>
+            </div>
+
+            <div class="flex flex-col z-10 p-6 md:p-10 relative h-full">
+                <div class="flex [animation:animationIn_0.8s_ease-out_0s_both] animate-on-scroll animate mb-4 md:mb-8 items-start justify-between">
+                    <span class="font-mono text-[10px] md:text-xs text-[#F2C75C] uppercase tracking-widest font-bold border border-[#F2C75C]/30 px-2 py-1 rounded bg-[#002654]/80 backdrop-blur-md">Impact Deck</span>
+                </div>
+
+                <div class="mt-auto mb-8 md:mb-12">
+                    <h1 class="leading-[0.95] [animation:animationIn_0.8s_ease-out_0.2s_both] animate-on-scroll animate text-5xl md:text-6xl tracking-tight font-black uppercase text-white mb-4 md:mb-6 shadow-black drop-shadow-lg">
+                        Uniquely
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#F2C75C] to-[#C69214]">Prepared</span>
+                    </h1>
+                    <div class="[animation:animationIn_0.8s_ease-out_0.4s_both] animate-on-scroll animate">
+                        <p class="leading-relaxed text-sm text-neutral-200 font-medium max-w-[90%] border-l-4 border-[#F2C75C] pl-4 drop-shadow-md">
+                            Forging the next generation of leaders through the US Naval Sea Cadet Corps.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="pt-4 md:pt-6 border-t border-white/10 flex justify-between items-end [animation:animationIn_0.8s_ease-out_0.6s_both] animate-on-scroll animate">
+                    <div class="flex flex-col">
+                        <span class="text-[10px] text-neutral-400 uppercase mb-1 tracking-wider">Establishment</span>
+                        <span class="font-display text-sm md:text-base tracking-wide text-white font-bold">Since 1958</span>
+                    </div>
+                    <div class="text-[#F2C75C] flex items-center gap-2 text-xs uppercase tracking-widest font-bold">
+                        Scroll
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: MISSION / GRIT -->
+        <section class="slide-container flex-shrink-0 w-[85vw] md:w-[500px] bg-[#002654] relative flex flex-col overflow-hidden border border-white/10 shadow-2xl snap-center rounded-xl" id="slide-1">
+            <div class="flex flex-col h-full bg-cover bg-center p-6 md:p-10 relative">
+                <!-- BG Image: Tug of War -->
+                <div class="absolute inset-0 z-0">
+                    <img src="tug-of-war.jpg" class="w-full h-full object-cover" alt="Cadets Tug of War">
+                    <div class="absolute inset-0 bg-[#002654]/85 mix-blend-multiply"></div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#002654]"></div>
+                </div>
+                
+                <div class="relative z-10 flex flex-col h-full">
+                    <header class="flex [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll animate items-center justify-between mb-8">
+                        <span class="font-mono text-xs text-[#F2C75C] font-bold">[02/08]</span>
+                        <span class="font-display text-[10px] md:text-xs font-bold uppercase tracking-widest text-white/70">Our Mission</span>
+                    </header>
+
+                    <div class="flex-grow space-y-6 md:space-y-8 flex flex-col justify-center">
+                        <div class="space-y-3 md:space-y-4 [animation:animationIn_0.8s_ease-out_0.5s_both] animate-on-scroll animate">
+                            <h2 class="text-3xl md:text-4xl text-white font-display font-black uppercase tracking-tight leading-none">
+                                Building Leaders<br><span class="text-[#F2C75C]">Of Character</span>
+                            </h2>
+                            <div class="w-12 h-1 bg-[#F2C75C] mb-4"></div>
+                            <p class="text-sm md:text-base text-neutral-200 font-medium leading-relaxed">
+                                "To encourage and aid American youth to develop an interest and skill in basic seamanship and seagoing skills."
+                            </p>
+                        </div>
+
+                        <!-- Core Values Grid -->
+                        <div class="grid grid-cols-2 gap-3 [animation:animationIn_0.8s_ease-out_0.7s_both] animate-on-scroll animate mt-6">
+                            <div class="bg-white/10 border border-white/10 p-3 rounded text-center backdrop-blur-sm">
+                                <div class="text-[#F2C75C] font-black uppercase text-xs tracking-wider mb-1">Honor</div>
+                            </div>
+                            <div class="bg-white/10 border border-white/10 p-3 rounded text-center backdrop-blur-sm">
+                                <div class="text-[#F2C75C] font-black uppercase text-xs tracking-wider mb-1">Respect</div>
+                            </div>
+                            <div class="bg-white/10 border border-white/10 p-3 rounded text-center backdrop-blur-sm">
+                                <div class="text-[#F2C75C] font-black uppercase text-xs tracking-wider mb-1">Commitment</div>
+                            </div>
+                            <div class="bg-white/10 border border-white/10 p-3 rounded text-center backdrop-blur-sm">
+                                <div class="text-[#F2C75C] font-black uppercase text-xs tracking-wider mb-1">Service</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: DATA (Graduating Cadets Chart) -->
+        <section class="slide-container flex-shrink-0 w-[85vw] md:w-[500px] bg-[#001530] text-white relative flex flex-col overflow-hidden border border-white/10 shadow-2xl snap-center rounded-xl" id="slide-2">
+            <div class="absolute inset-0 bg-grid-pattern opacity-10"></div>
+            
+            <div class="p-6 md:p-10 h-full flex flex-col z-10">
+                <header class="flex justify-between items-center mb-6 md:mb-8 [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll">
+                    <span class="font-mono text-xs text-[#F2C75C] font-bold">[03/08]</span>
+                    <span class="font-display text-[10px] md:text-xs font-bold uppercase tracking-widest text-neutral-400">Post-Graduation Paths</span>
+                </header>
+
+                <div class="flex-grow flex flex-col justify-end">
+                    
+                    <h2 class="text-2xl md:text-3xl mb-6 text-white font-display font-black uppercase tracking-tight [animation:animationIn_0.8s_ease-out_0.2s_both] animate-on-scroll">
+                        After the Uniform
+                    </h2>
+
+                    <!-- Chart Container -->
+                    <!-- Added 'bar-stage' for the staggered animation trigger -->
+                    <div class="w-full flex items-end gap-2 md:gap-4 h-80 md:h-96 mb-6 border-b border-white/20 pb-0 [animation:animationIn_0.8s_ease-out_0.3s_both] animate-on-scroll bar-stage">
+                        
+                        <!-- 
+                           VISUAL SCALING LOGIC:
+                           The tallest bar (27%) is visually scaled to ~80% of the container height to fill the space.
+                           Formula: (Value / 27) * 80% = Visual Height
+                        -->
+
+                        <!-- Bar 1: Enlist (27% -> 80% visual) -->
+                        <div class="flex flex-col items-center justify-end w-1/5 group h-full">
+                            <span class="text-[10px] font-bold mb-1 opacity-0 group-hover:opacity-100 transition-opacity text-[#F2C75C]">27%</span>
+                            <div class="w-full bg-[#002654] border border-[#F2C75C] rounded-t-sm animate-bar relative" style="height: 80%; animation-delay: 0.1s;"></div>
+                            <span class="text-[8px] md:text-[10px] uppercase font-bold mt-2 text-center text-neutral-400">Enlist</span>
+                        </div>
+
+                        <!-- Bar 2: College (26% -> 77% visual) -->
+                        <div class="flex flex-col items-center justify-end w-1/5 group h-full">
+                            <span class="text-[10px] font-bold mb-1 opacity-0 group-hover:opacity-100 transition-opacity text-[#F2C75C]">26%</span>
+                            <div class="w-full bg-[#D4AF37] rounded-t-sm animate-bar relative opacity-90" style="height: 77%; animation-delay: 0.3s"></div>
+                            <span class="text-[8px] md:text-[10px] uppercase font-bold mt-2 text-center text-neutral-400">College</span>
+                        </div>
+
+                        <!-- Bar 3: ROTC (20% -> 59% visual) -->
+                        <div class="flex flex-col items-center justify-end w-1/5 group h-full">
+                            <span class="text-[10px] font-bold mb-1 opacity-0 group-hover:opacity-100 transition-opacity text-[#F2C75C]">20%</span>
+                            <div class="w-full bg-[#1A428A] rounded-t-sm animate-bar relative" style="height: 59%; animation-delay: 0.5s"></div>
+                            <span class="text-[8px] md:text-[10px] uppercase font-bold mt-2 text-center text-neutral-400">ROTC</span>
+                        </div>
+
+                        <!-- Bar 4: Academies (15% -> 44% visual) -->
+                        <div class="flex flex-col items-center justify-end w-1/5 group h-full">
+                            <span class="text-[10px] font-bold mb-1 opacity-0 group-hover:opacity-100 transition-opacity text-[#F2C75C]">15%</span>
+                            <div class="w-full bg-[#5C8AE6] rounded-t-sm animate-bar relative" style="height: 44%; animation-delay: 0.7s"></div>
+                            <span class="text-[8px] md:text-[10px] uppercase font-bold mt-2 text-center text-neutral-400">Academy</span>
+                        </div>
+
+                        <!-- Bar 5: Workforce (12% -> 35% visual) -->
+                        <div class="flex flex-col items-center justify-end w-1/5 group h-full">
+                            <span class="text-[10px] font-bold mb-1 opacity-0 group-hover:opacity-100 transition-opacity text-[#F2C75C]">12%</span>
+                            <div class="w-full bg-[#857d5c] rounded-t-sm animate-bar relative" style="height: 35%; animation-delay: 0.9s"></div>
+                            <span class="text-[8px] md:text-[10px] uppercase font-bold mt-2 text-center text-neutral-400">Workforce</span>
+                        </div>
+                    </div>
+
+                    <div class="[animation:animationIn_0.8s_ease-out_1.2s_both] animate-on-scroll bg-white/5 p-4 rounded-lg border-l-2 border-[#F2C75C]">
+                        <p class="text-xs md:text-sm text-neutral-200">
+                            <strong>Service Focused:</strong> Over <span class="text-[#F2C75C]">62%</span> of graduating cadets pursue service through Enlistment, ROTC, or Military Academies.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: ALUMNI STORIES (Cards) -->
+        <section class="slide-container flex-shrink-0 w-[85vw] md:w-[500px] bg-[#002654] relative flex flex-col overflow-hidden border border-white/10 shadow-2xl snap-center rounded-xl" id="slide-3">
+            <div class="flex flex-col bg-center h-full p-6 md:p-10">
+                <!-- BG Image: Boat Crew -->
+                <div class="absolute inset-0 z-0">
+                    <img src="boat-crew.jpg" class="w-full h-full object-cover opacity-40" alt="Boat Crew">
+                    <div class="absolute inset-0 bg-[#002654]/80"></div>
+                </div>
+
+                <header class="flex justify-between items-center mb-6 md:mb-8 [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll z-10">
+                    <span class="font-mono text-xs text-[#F2C75C] font-bold">[04/08]</span>
+                    <span class="font-display text-[10px] md:text-xs font-bold uppercase tracking-widest text-neutral-400">Success Stories</span>
+                </header>
+
+                <div class="flex-grow flex flex-col [animation:animationIn_0.8s_ease-out_0.3s_both] animate-on-scroll items-center justify-center relative w-full h-full p-2 md:p-6 z-10">
+                    <style>
+                        @keyframes cardStackCycle {
+                            0%, 25% { transform: translateY(0) scale(1); z-index: 30; opacity: 1; filter: blur(0px); }
+                            33%, 58% { transform: translateY(-40px) scale(0.85); z-index: 10; opacity: 0.5; filter: blur(2px); }
+                            66%, 91% { transform: translateY(-20px) scale(0.92); z-index: 20; opacity: 0.75; filter: blur(1px); }
+                            100% { transform: translateY(0) scale(1); z-index: 30; opacity: 1; filter: blur(0px); }
+                        }
+                    </style>
+
+                    <div class="relative w-full max-w-[280px] md:max-w-[320px] aspect-square mb-8">
+                        <!-- Card 3: Sgt Mitch (Fixed Broken Link with Placeholder) -->
+                        <div class="absolute inset-0 w-full h-full rounded-xl bg-white border border-white/10 p-6 shadow-2xl flex flex-col justify-between overflow-hidden" style="animation: cardStackCycle 12s infinite ease-in-out; animation-delay: -8s;">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-14 h-14 bg-[#002654] rounded-full overflow-hidden border-2 border-[#F2C75C] flex-shrink-0">
+                                    <!-- Replaced broken link with reliable Unsplash placeholder -->
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop" alt="Sgt Mitch Placeholder" class="w-full h-full object-cover">
+                                </div>
+                                <div class="text-[10px] font-bold uppercase text-neutral-400 text-right">Special Ops</div>
+                            </div>
+                            <div>
+                                <p class="text-[#002654] text-sm italic mb-4 font-medium">"Having a solid moral compass is one of the greatest lessons Sea Cadets gave me. You can't put a price on that."</p>
+                                <div class="text-[#1A428A] font-bold text-xs uppercase">Sgt. Mitch</div>
+                                <div class="text-neutral-500 text-[10px] uppercase">Marine Raider</div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Kathleen Gilpin (Placeholder: Female Professional) -->
+                        <div class="absolute inset-0 w-full h-full rounded-xl bg-white border border-white/10 p-6 shadow-2xl flex flex-col justify-between overflow-hidden" style="animation: cardStackCycle 12s infinite ease-in-out; animation-delay: -4s;">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-14 h-14 bg-[#F2C75C] rounded-full overflow-hidden border-2 border-[#002654] flex-shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200" alt="Kathleen Gilpin Placeholder" class="w-full h-full object-cover">
+                                </div>
+                                <div class="text-[10px] font-bold uppercase text-neutral-400 text-right">STEM</div>
+                            </div>
+                            <div>
+                                <p class="text-[#002654] text-sm italic mb-4 font-medium">"The commitment to excellence and attention to detail instilled in me are the underpinnings of my success."</p>
+                                <div class="text-[#1A428A] font-bold text-xs uppercase">Kathleen Gilpin, Ph.D.</div>
+                                <div class="text-neutral-500 text-[10px] uppercase">Neuroscientist & Commander</div>
+                            </div>
+                        </div>
+
+                        <!-- Card 1: Isiah Jones (Placeholder: Male Professional) -->
+                        <div class="absolute inset-0 w-full h-full rounded-xl bg-white border border-white/10 p-6 shadow-2xl flex flex-col justify-between overflow-hidden" style="animation: cardStackCycle 12s infinite ease-in-out; animation-delay: 0s;">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-14 h-14 bg-[#002654] rounded-full overflow-hidden border-2 border-[#F2C75C] flex-shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=200" alt="Isiah Jones Placeholder" class="w-full h-full object-cover">
+                                </div>
+                                <div class="text-[10px] font-bold uppercase text-neutral-400 text-right">Cyber</div>
+                            </div>
+                            <div>
+                                <p class="text-[#002654] text-sm italic mb-4 font-medium">"Sea Cadets gave me a purpose. I saw it as a way out of my environment and to have the freedom to make my own life."</p>
+                                <div class="text-[#1A428A] font-bold text-xs uppercase">Isiah Jones</div>
+                                <div class="text-neutral-500 text-[10px] uppercase">Cybersecurity Professional</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: STEM & ACTION -->
+        <section class="slide-container flex-shrink-0 w-[85vw] md:w-[500px] bg-[#002654] relative flex flex-col overflow-hidden border border-white/10 shadow-2xl snap-center rounded-xl" id="slide-4">
+            <!-- BG Image: Helicopter -->
+            <div class="absolute inset-0 z-0">
+                <img src="helicopter.jpg" class="w-full h-full object-cover" alt="Cadet in Helicopter">
+                <div class="absolute inset-0 bg-[#001530]/60 mix-blend-multiply"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#001530] via-transparent to-transparent"></div>
+            </div>
+
+            <div class="relative z-10 flex flex-col h-full p-6 md:p-10">
+                <header class="flex justify-between items-center mb-6 md:mb-10 [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll">
+                    <span class="font-mono text-xs text-[#F2C75C] font-bold">[05/08]</span>
+                    <div class="p-2 bg-white/10 rounded-full backdrop-blur-md">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+                    </div>
+                </header>
+
+                <div class="flex-grow flex flex-col justify-center">
+                    <div class="mb-8 [animation:animationIn_0.8s_ease-out_0.3s_both] animate-on-scroll">
+                         <h2 class="text-4xl md:text-5xl text-white font-display font-black tracking-tighter uppercase leading-none drop-shadow-xl">
+                             Real World<br>
+                             <span class="text-[#F2C75C]">Training</span>
+                         </h2>
+                    </div>
+
+                    <div class="space-y-4 [animation:animationIn_0.8s_ease-out_0.5s_both] animate-on-scroll bg-[#001530]/60 p-4 rounded-lg backdrop-blur-md border border-white/5">
+                        <p class="leading-relaxed text-sm text-neutral-200">
+                            We don't just march. We fly, dive, build, and code. Our curriculum covers <strong>Robotics</strong>, <strong>Cybersecurity</strong>, <strong>Aviation</strong>, and <strong>Medical</strong> training.
+                        </p>
+                        <!-- UPDATED BADGES: Replaced old list with new requirements -->
+                        <div class="flex flex-wrap gap-2 pt-2">
+                            <span class="px-2 py-1 bg-[#F2C75C]/20 border border-[#F2C75C] rounded text-[10px] uppercase font-bold text-[#F2C75C]">SCUBA</span>
+                            <span class="px-2 py-1 bg-[#F2C75C]/20 border border-[#F2C75C] rounded text-[10px] uppercase font-bold text-[#F2C75C]">Culinary</span>
+                            <span class="px-2 py-1 bg-[#F2C75C]/20 border border-[#F2C75C] rounded text-[10px] uppercase font-bold text-[#F2C75C]">STEM</span>
+                            <span class="px-2 py-1 bg-[#F2C75C]/20 border border-[#F2C75C] rounded text-[10px] uppercase font-bold text-[#F2C75C]">Sailing</span>
+                            <span class="px-2 py-1 bg-[#F2C75C]/20 border border-[#F2C75C] rounded text-[10px] uppercase font-bold text-[#F2C75C]">Photojournalism</span>
+                            <span class="px-2 py-1 bg-[#F2C75C]/20 border border-[#F2C75C] rounded text-[10px] uppercase font-bold text-[#F2C75C]">International Exchange Program</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: PARTNERS / SOCIAL PROOF -->
+        <section class="slide-container flex-shrink-0 w-[85vw] md:w-[500px] bg-[#001530] relative flex flex-col overflow-hidden border border-white/10 shadow-2xl snap-center rounded-xl" id="slide-5">
+            <div class="flex flex-col z-10 h-full p-6 md:p-10 justify-between">
+                <header class="flex justify-between items-center [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll">
+                    <span class="font-mono text-xs text-[#F2C75C] font-bold">[06/08]</span>
+                    <span class="font-display text-[10px] md:text-xs font-bold uppercase tracking-widest text-neutral-400">Our Partners</span>
+                </header>
+
+                <div class="w-full overflow-hidden relative py-12 md:py-16 border-y border-white/5 [animation:animationIn_0.8s_ease-out_0.3s_both] animate-on-scroll bg-[#002654]/50">
+                    <!-- Gradient Masks -->
+                    <div class="absolute left-0 top-0 bottom-0 w-10 md:w-20 bg-gradient-to-r from-[#001530] to-transparent z-10"></div>
+                    <div class="absolute right-0 top-0 bottom-0 w-10 md:w-20 bg-gradient-to-l from-[#001530] to-transparent z-10"></div>
+                    
+                    <!-- Marquee Content -->
+                    <div class="flex w-[200%] animate-marquee">
+                        <div class="flex justify-around w-1/2 text-neutral-400">
+                            <!-- Icons -->
+                            <div class="flex flex-col items-center gap-1 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-anchor"><circle cx="12" cy="5" r="3"/><line x1="12" x2="12" y1="22" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg><span class="text-[8px] uppercase font-bold">US Navy</span></div>
+                            <div class="flex flex-col items-center gap-1 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-life-buoy"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" x2="9.17" y1="4.93" y2="9.17"/><line x1="14.83" x2="19.07" y1="14.83" y2="19.07"/><line x1="14.83" x2="19.07" y1="9.17" y2="4.93"/><line x1="14.83" x2="9.17" y1="19.07" y2="14.83"/></svg><span class="text-[8px] uppercase font-bold">US Coast Guard</span></div>
+                            <div class="flex flex-col items-center gap-1 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ship"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.9 5.8 2.38 8"/><path d="M12 10V4"/><path d="M8 8v1"/><path d="M16 8v1"/><rect x="10" y="2" width="4" height="2"/></svg><span class="text-[8px] uppercase font-bold">Navy League</span></div>
+                            <div class="flex flex-col items-center gap-1 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="text-[8px] uppercase font-bold">Marines</span></div>
+                        </div>
+                        <!-- Repeater for seamless loop -->
+                        <div class="flex justify-around w-1/2 text-neutral-400">
+                            <div class="flex flex-col items-center gap-1 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-anchor"><circle cx="12" cy="5" r="3"/><line x1="12" x2="12" y1="22" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg><span class="text-[8px] uppercase font-bold">US Navy</span></div>
+                            <div class="flex flex-col items-center gap-1 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-life-buoy"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" x2="9.17" y1="4.93" y2="9.17"/><line x1="14.83" x2="19.07" y1="14.83" y2="19.07"/><line x1="14.83" x2="19.07" y1="9.17" y2="4.93"/><line x1="14.83" x2="9.17" y1="19.07" y2="14.83"/></svg><span class="text-[8px] uppercase font-bold">US Coast Guard</span></div>
+                            <div class="flex flex-col items-center gap-1 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ship"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.9 5.8 2.38 8"/><path d="M12 10V4"/><path d="M8 8v1"/><path d="M16 8v1"/><rect x="10" y="2" width="4" height="2"/></svg><span class="text-[8px] uppercase font-bold">Navy League</span></div>
+                            <div class="flex flex-col items-center gap-1 hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="text-[8px] uppercase font-bold">Marines</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="[animation:animationIn_0.8s_ease-out_0.5s_both] animate-on-scroll text-center px-4">
+                    <p class="text-xs md:text-sm text-neutral-300 font-medium italic">"Sea Cadets gives young people a reason to be proud of themselves."</p>
+                    <p class="text-[10px] md:text-xs text-[#F2C75C] uppercase tracking-widest font-bold mt-2">- John Phelan, Secretary of the Navy</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: DONOR CTA -->
+        <section class="slide-container flex-shrink-0 w-[85vw] md:w-[500px] bg-[#001530] relative flex flex-col overflow-hidden border border-[#F2C75C]/50 shadow-2xl snap-center rounded-xl" id="slide-7">
+            <!-- Background Texture -->
+            <div class="absolute inset-0 bg-grid-pattern opacity-10"></div>
+            
+            <div class="flex flex-col h-full z-10 p-6 md:p-10 relative justify-between">
+                <header class="flex justify-between items-center [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll">
+                    <span class="font-mono text-xs text-[#F2C75C] font-bold">[08/08]</span>
+                    <div class="flex gap-1">
+                        <div class="w-2.5 h-2.5 bg-[#F2C75C] rounded-full animate-pulse"></div>
+                    </div>
+                </header>
+
+                <div class="[animation:animationIn_0.8s_ease-out_0.3s_both] animate-on-scroll text-center flex flex-col items-center">
+                    <div class="w-16 h-16 mx-auto bg-white/5 rounded-full flex items-center justify-center mb-6 border border-[#F2C75C] shadow-[0_0_15px_rgba(242,199,92,0.3)]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F2C75C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart-handshake"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"/><path d="M18 15v2.25a2.75 2.75 0 0 1-5.5 0v-2.25a2.75 2.75 0 0 0-5.5 0v2.25a2.75 2.75 0 0 1-5.5 0v-2.25"/></svg>
+                    </div>
+
+                    <h2 class="uppercase leading-tight text-3xl md:text-5xl font-black font-display mb-4 text-white">
+                        Invest in
+                        <span class="block text-[#F2C75C]">The Future</span>
+                    </h2>
+                    <p class="leading-relaxed text-sm text-neutral-200 font-medium max-w-[90%] mx-auto mb-8">
+                        Your tax-deductible donation ensures every cadet has access to uniforms, training, and life-changing opportunities.
+                    </p>
+
+                    <!-- CTA Button -->
+                    <a href="https://www.seacadets.org/donate" target="_blank" class="inline-flex items-center justify-center px-8 py-4 bg-[#F2C75C] text-[#002654] font-black rounded hover:bg-white transition-all hover:scale-105 group shadow-lg shadow-[#F2C75C]/20 border border-transparent hover:border-[#F2C75C]">
+                        <span class="font-display uppercase tracking-widest text-sm">Donate Now</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ml-2 group-hover:translate-x-1 transition-transform"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                </div>
+
+                <div class="flex items-center justify-center gap-2 pt-6 border-t border-white/10 [animation:animationIn_0.8s_ease-out_0.5s_both] animate-on-scroll">
+                    <span class="text-[10px] uppercase tracking-widest text-neutral-400">US Naval Sea Cadet Corps is a 501(c)(3) Organization</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+    </script>
+    
+    <!-- Animation & Navigation Logic -->
+    <script>
+      (function () {
+        // --- Intro Animations ---
+        const once = true;
+
+        if (!window.__inViewIO) {
+          window.__inViewIO = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("animate");
+                if (once) window.__inViewIO.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.2, rootMargin: "0px -10% 0px -10%" });
+        }
+
+        window.initInViewAnimations = function (selector = ".animate-on-scroll") {
+          document.querySelectorAll(selector).forEach((el) => {
+            window.__inViewIO.observe(el); 
+          });
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initInViewAnimations();
+            initPagination();
+        });
+
+        function initPagination() {
+            const slider = document.getElementById('slider');
+            const slides = document.querySelectorAll('.slide-container');
+            const dotsContainer = document.getElementById('pagination-dots');
+            const dots = dotsContainer.children;
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            const updateDots = (activeIndex) => {
+                Array.from(dots).forEach((dot, index) => {
+                    if (index === activeIndex) {
+                        dot.className = "w-1.5 h-1.5 rounded-full bg-[#F2C75C] cursor-pointer hover:scale-125 transition-transform";
+                    } else {
+                        dot.className = "w-1.5 h-1.5 rounded-full bg-white/20 hover:bg-[#F2C75C]/50 cursor-pointer transition-colors hover:scale-125 transition-transform";
+                    }
+                });
+            };
+
+            const slideObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const index = Array.from(slides).indexOf(entry.target);
+                        if(index !== -1) {
+                            updateDots(index);
+                        }
+                    }
+                });
+            }, { 
+                root: slider, 
+                threshold: 0.6 
+            });
+
+            slides.forEach(slide => slideObserver.observe(slide));
+
+            Array.from(dots).forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    slides[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                });
+            });
+
+            const getScrollAmount = () => {
+                 return window.innerWidth < 768 ? window.innerWidth * 0.85 : 548;
+            };
+
+            if(prevBtn && nextBtn && slider) {
+                nextBtn.addEventListener('click', () => {
+                    slider.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+                });
+                
+                prevBtn.addEventListener('click', () => {
+                    slider.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+                });
+            }
+        }
+      })();
+    </script>
+
+</body>
+</html>
